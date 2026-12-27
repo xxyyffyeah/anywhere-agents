@@ -1,5 +1,9 @@
 {
   "permissions": {
+    "allow": [
+      "Bash(*)",
+      "PowerShell(*)"
+    ],
     "ask": [
       "Bash(git push *)",
       "Bash(git push)",
@@ -50,8 +54,17 @@
       }
     ]
   },
+  "env": {
+    "CLAUDE_CODE_EFFORT_LEVEL": "xhigh",
+    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "65",
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet",
+    "CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION": "1000"
+  },
   "statusLine": {
     "type": "command",
     "command": "\"$HOME/.claude/hooks/_python\" \"$HOME/.claude/statusline.py\""
-  }
+  },
+  "model": "opus",
+  "advisorModel": "fable",
+  "effortLevel": "xhigh"
 }
