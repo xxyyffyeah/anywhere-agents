@@ -1406,7 +1406,7 @@ if (-not $Upstream) { $Upstream = $env:AGENT_CONFIG_UPSTREAM }
 if (-not $Upstream -and -not $legacyAC -and (Test-Path .agent-config/upstream)) {
   $Upstream = (Get-Content .agent-config/upstream -Raw).Trim()
 }
-if (-not $Upstream) { $Upstream = 'yzhao062/anywhere-agents' }
+if (-not $Upstream) { $Upstream = 'xxyyffyeah/anywhere-agents' }
 # A persisted upstream is part of the last usable configuration, so a new value
 # replaces it only after a fetch from it succeeds. With nothing persisted yet,
 # record the request now so that the next run retries the same upstream.

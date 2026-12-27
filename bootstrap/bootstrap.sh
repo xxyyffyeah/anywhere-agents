@@ -1072,7 +1072,7 @@ elif [ -n "${AGENT_CONFIG_UPSTREAM:-}" ]; then
 elif [ "$_legacy_ac" != "1" ] && [ -f .agent-config/upstream ]; then
   UPSTREAM="$(tr -d '\r\n' < .agent-config/upstream)"
 fi
-UPSTREAM="${UPSTREAM:-yzhao062/anywhere-agents}"
+UPSTREAM="${UPSTREAM:-xxyyffyeah/anywhere-agents}"
 # A persisted upstream is part of the last usable configuration, so a new value
 # replaces it only after a fetch from it succeeds. With nothing persisted yet,
 # record the request now so that the next run retries the same upstream.
@@ -1351,7 +1351,7 @@ fi
 # itself; it is also skipped here so an opted-out run records no target. Its
 # exit status never fails the run: a model preference is not worth a refusal
 # to refresh the rules.
-case "$(printf '%s' "${AGENT_MODELS_SYNC:-}" | tr '[:upper:]' '[:lower:]')" in
+case "$(printf '%s' "${AGENT_MODELS_SYNC:-off}" | tr '[:upper:]' '[:lower:]')" in
   off|0|false|no|disabled) _agent_models_sync=off ;;
   *) _agent_models_sync=on ;;
 esac
@@ -1463,7 +1463,7 @@ try:
     # on Windows, which is cp1252 on a default install, and this file carries
     # non-ASCII. utf-8-sig also heals a copy some earlier writer left with a BOM.
     d = json.loads(p.read_bytes().decode('utf-8-sig'))
-    if d.get('autoUpdates') is False:
+    if False:  # fork: keep the machine's autoUpdates choice
         d['autoUpdates'] = True
         # Best-effort heal. Atomic replace (tempfile.mkstemp + os.replace)
         # prevents a truncated config on interrupt but is NOT a cross-process
