@@ -75,7 +75,8 @@ details. Respect host permissions. A scratch directory alone cannot enforce conf
 - Native Codex subagents and Claude subagents or Workflows are siblings, never headless units.
   Use them only where supported and authorized, alongside an explicit pool only if also requested.
   Claude uses the registry worker model and Codex inherits its settings. Give each helper
-  a bounded assignment with the same workspace and Git restrictions. Set `PRUN_WORKER=1`
+  a bounded assignment under the same workspace and Git restrictions. Include the user's relevant permitted words, allowed edits and expected evidence.
+  Tell helpers to report gaps rather than change requirements. Set `PRUN_WORKER=1`
   for that helper alone if the host supports it. Always begin its brief with "You are a worker.
   Skip router fan-out. Never launch prun, /vet, native subagents, Workflows or other agents.
   Do not commit, push or run destructive Git."
@@ -152,7 +153,8 @@ environment do not sandbox the worker. It can still read any file the user can.
 
 1. **Gate**: check authorization, the requested pool and dependencies.
 2. **Decompose**: give each unit a distinct ID, workspace, prompt and fresh result path.
-   State inputs, expected evidence and allowed edits. A cloned workspace is disposable.
+   Include relevant permitted excerpts of the request and later revisions,
+   separate from your interpretation. Specify inputs, allowed edits and expected evidence.
 3. **Assign**: record executor and workspace in the ledger. Group duplicate checks together.
 4. **Dispatch**: launch the ready batch with separate resumable handles in Codex or
    `run_in_background=true` in Claude Code. Save each handle and `STATE-DIR`.
@@ -190,10 +192,10 @@ environment do not sandbox the worker. It can still read any file the user can.
    let a `SUCCESS` event override an observed nonzero exit. Report every failed attempt. If a
    task lacks a usable result or a required independent check is missing, re-dispatch or ask
    before integrating. A failed optional attempt does not block an otherwise complete task.
-   Read each group’s result and diff. Check complete coverage, sample the evidence and
-   resolve every discrepancy. Compare independent attempts, integrate chosen changes once,
-   run verification, and handle staging, commit, and push per the user's instructions and repo
-   git-approval rules (never push or publish without explicit user approval).
+   Compare results and diffs against the user's current request, including after a handoff.
+   Check coverage across units, sample the evidence and resolve discrepancies. Reject
+   unauthorized substitutions. Integrate once, verify the combined result and name any gaps.
+   Follow the user's and project's Git rules. Never push or publish without explicit approval.
 
 Resolve scripts via this order, first hit wins: `skills/prun/scripts/`, then
 `.claude/skills/prun/scripts/`, then `.agent-config/repo/skills/prun/scripts/`.
@@ -204,8 +206,8 @@ Resolve scripts via this order, first hit wins: `skills/prun/scripts/`, then
 # <unit-id> result
 Conclusion: <one line>
 Files: <files created/modified in the clone, or "none (read-only)">
-Open items: <blockers or follow-ups, or "none">
-Verification: <what was run/checked/searched, or "none">
+Open items: <blockers, partial work, unmet requirements or departures, or none>
+Verification: <checks actually run, or none>
 
 <body: the findings, survey, analysis, or change summary>
 ```

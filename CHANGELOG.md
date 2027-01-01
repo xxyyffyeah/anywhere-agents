@@ -11,6 +11,8 @@ The Git tag and the Python and npm packages share a version. By default, both la
 
 ### Changed
 
+- Keep outstanding goals open when the user approves one step. Workers report gaps, and `/vet` blocks material substitutions without consent and unsupported claims of completion.
+
 - `programmatic-figure` and `editable-figure` share navy text, blue-gray labels and matching strokes for symbols, curves and bars. The plotting examples show cutoff counts, observed seeds and consistent model colors.
 
 - `editable-figure` now includes a searchable offline library of symbols and illustrations. Use the native helper to place editable symbols in PowerPoint and keep recurring actors consistent across figures.
