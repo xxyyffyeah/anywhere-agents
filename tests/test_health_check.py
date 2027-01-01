@@ -1343,6 +1343,17 @@ class HealthCheckPython(unittest.TestCase):
                         self.assertEqual(parsed["check-10"][0], outcome)
                         self.assertIn(detail, parsed["check-10"][1])
 
+    def test_check10_fails_on_conflicting_verdicts(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            review = root / "Review-Codex.md"
+            make_review(review, extra_body=(
+                "Verification status: VERIFIED\nCommit verdict: BLOCK\nCommit verdict: PASS"
+            ))
+            result = run_health_py(make_state_dir(root), review)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("FAIL check-10 conflicting-verdicts=BLOCK,PASS", result.stdout)
+
     def test_check10_reads_a_bare_verdict_label_only_when_the_value_leads(self) -> None:
         """Plan labels count, and prose after a bare Verdict label does not.
 
