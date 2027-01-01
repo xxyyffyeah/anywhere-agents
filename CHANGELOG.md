@@ -11,6 +11,8 @@ The Git tag and the Python and npm packages share a version. By default, both la
 
 ### Changed
 
+- `跨 agents` requests mixed model families. Ask for `subagents` or `workflows` to use native helpers, or combine the requests to run both together. The primary checks for independent work before starting a substantial batch.
+
 - Keep outstanding goals open when the user approves one step. Workers report gaps, and `/vet` blocks material substitutions without consent and unsupported claims of completion.
 
 - `programmatic-figure` and `editable-figure` share navy text, blue-gray labels and matching strokes for symbols, curves and bars. The plotting examples show cutoff counts, observed seeds and consistent model colors.

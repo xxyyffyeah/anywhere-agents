@@ -19,16 +19,14 @@ edits after launch.
 
 ## When to use
 
-Start authorized headless work by default when substantial tasks split cleanly, including
-batches of simple checks. Keep small fixes and coupled decisions local unless asked.
-The primary chooses the split for quality and coverage. Identify what each group can
-deliver, how to verify it and which tools it needs. If splitting loses essential context
-or costs more than doing the work locally, use fewer workers or stay solo.
+Honor the requested route first. Otherwise start authorized headless work when substantial
+tasks split cleanly, including batches of simple checks. Keep small or coupled work local unless asked.
+Choose the split for quality and coverage. Identify deliverables, checks and tools per group.
+If splitting loses essential context or costs more than it saves, use fewer workers or stay solo unless asked.
 
-For an uncertain method, test a small representative sample before scaling. Start established
-checks directly. Within each batch launch ready headless units and useful native helpers
-before waiting for results. Continue primary work while they run. Reassess when new inputs
-open up more independent work.
+Test uncertain methods on a small sample. Start established checks directly.
+Launch ready workers allowed by the route together before waiting. Continue primary
+work while they run. Reassess when new inputs open up more independent work.
 
 ## Reference Index
 
@@ -64,16 +62,22 @@ parallelism and ask before launching. Do not repeat a covered question. Keep sen
 local unless covered. Send only necessary inputs, using public queries that reveal no private
 details. Respect host permissions. A scratch directory alone cannot enforce confidentiality.
 
-- With permission for both, bare `/prun <task>` and automatic work default to **Agy + Claude**
-  under Codex and **Agy + Codex** under Claude Code. Without broader opt-in, bare `/prun` selects Agy alone.
-  Honor narrower grants. Use both families for complementary work or meaningful cross-checks.
-  The primary may narrow an optional pool for quality, scope, availability or cost.
-- Read leading worker names after `/prun`, `$prun` or plain `prun` until the first other word.
-  Ignore case, order and duplicates. A named pool replaces defaults. `/prun claude` selects
-  headless Claude alone, `/prun agy claude` allows those two, `/prun claude codex grok` omits Agy.
+- With permission for both, bare `/prun`, plain `并行` and automatic work default to
+  **Agy + Claude** under Codex and **Agy + Codex** under Claude Code. Without broader opt-in,
+  bare `/prun` selects Agy alone. Plain `并行` grants no account access. Honor narrower grants.
+  The primary may narrow optional work for quality, scope, availability or cost.
+- Read leading worker names after `/prun`, `$prun` or plain `prun` up to the first other word.
+  Ignore case, order and duplicates. Named pools replace defaults. `/prun claude` selects
+  headless Claude alone, `/prun agy claude` allows both, `/prun claude codex grok` omits Agy.
   Include required participants. Per-unit assignments apply only to that unit.
-- Native Codex subagents and Claude subagents or Workflows are siblings, never headless units.
-  Use them only where supported and authorized, alongside an explicit pool only if also requested.
+- `跨 agents` requests mixed model families. Use both default workers when authorized unless the user names a pool.
+  Native help is optional unless requested. If no independent worker from another
+  model family returns verified, usable work, report the mixed request as unmet.
+- Requests to use `subagents` or `workflows` mean native only, even with `并行`. Use the named
+  form under Claude and native subagents under Codex. If the user also requests mixed work,
+  `/prun` or named workers, launch both kinds together. Add native help to named pools only
+  on request.
+- Native helpers are siblings, never headless units. Use only where supported and authorized.
   Claude uses the registry worker model and Codex inherits its settings. Give each helper
   a bounded assignment under the same workspace and Git restrictions. Include the user's relevant permitted words, allowed edits and expected evidence.
   Tell helpers to report gaps rather than change requirements. Set `PRUN_WORKER=1`
@@ -81,7 +85,7 @@ details. Respect host permissions. A scratch directory alone cannot enforce conf
   Skip router fan-out. Never launch prun, /vet, native subagents, Workflows or other agents.
   Do not commit, push or run destructive Git."
   Record native IDs, completion, evidence and gaps in the same ledger using host reports.
-- Pass `--no-balance` to every Agy unit in a pool with Claude or Codex.
+- Pass `--no-balance` to every Agy unit in `跨 agents` work or a pool with Claude or Codex.
   This prevents a switch to the second group. Explicit model overrides still win.
   Check actual families before claiming diversity. On loss continue authorized work,
   report missing coverage and never silently substitute a required check.

@@ -29,7 +29,7 @@ Codex can expose repository skills through `.agents/skills/` links. Use `$<name>
 
 ## Coordinate execution
 
-For parallel requests, broad research, complex tasks or batches of edits or checks, read `prun` even without a command. The primary starts authorized headless work by default when the task splits cleanly. Include useful native help in the same batch. Preserve domain steps, edit boundaries, named pools and solo requests. Workers and reviewers skip this decision.
+Workers and reviewers skip this step. Read `prun` for delegation requests, broad research, complex tasks or batches of edits or checks, even without a command. Honor solo, native-only, mixed and named routes first. Otherwise, before starting a substantial batch, identify independent parts and launch authorized headless work and useful native helpers together. Keep domain steps and edit boundaries.
 
 ## Extending the Router
 
