@@ -476,12 +476,13 @@ class ValidateTests(unittest.TestCase):
 
     def test_fallback_effort_is_an_agy_key_with_an_agy_tier(self) -> None:
         agent_models.validate(fixture(lambda d: d["families"]["agy"].update(fallback_effort="low")))
-        self.assert_rejected(lambda d: d["families"]["agy"].update(fallback_effort="xhigh"), "fallback_effort")
+        agent_models.validate(fixture(lambda d: d["families"]["agy"].update(fallback_effort="xhigh")))
+        self.assert_rejected(lambda d: d["families"]["agy"].update(fallback_effort="max"), "fallback_effort")
         self.assert_rejected(lambda d: d["families"]["codex"].update(fallback_effort="low"), "unknown keys")
 
     def test_rejects_a_bad_effort_for_the_family(self) -> None:
         self.assert_rejected(lambda d: d["families"]["claude"].update(effort="ultra"), "effort")
-        self.assert_rejected(lambda d: d["families"]["agy"].update(effort="xhigh"), "effort")
+        self.assert_rejected(lambda d: d["families"]["agy"].update(effort="max"), "effort")
         self.assert_rejected(
             lambda d: d["roles"]["worker"]["claude"].update(effort="turbo"), "role worker"
         )
@@ -741,6 +742,12 @@ class SetTests(TempRegistryCase):
         self.assertEqual(code, 2)
         self.assertIn("effort", err)
         self.assertEqual(self.registry.read_bytes(), before)
+
+    def test_set_accepts_agy_xhigh_effort(self) -> None:
+        code, _, err = run_main(["set", "--family", "agy", "--effort", "xhigh"], self.env)
+        self.assertEqual(code, 0, err)
+        row = agent_models.resolve("agy", "interactive", agent_models.load(self.registry))
+        self.assertEqual((row["effort"], row["slug"]), ("xhigh", "gemini-9-test-xhigh"))
 
     def test_set_writes_the_advisor_row_and_off_removes_it(self) -> None:
         code, out, _ = run_main(["set", "--family", "claude", "--role", "advisor", "--model", "opus"], self.env)

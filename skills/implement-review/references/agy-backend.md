@@ -1,5 +1,5 @@
 # Agy Reviewer Backend (`dispatch-gemini.py`)
-Read this when you are about to override `ANTIGRAVITY_DISPATCH_MODEL`, `ANTIGRAVITY_DISPATCH_EFFORT`, or `ANTIGRAVITY_PREFLIGHT`, or to run `--print-model`; or when an Agy dispatch exits 2, 70, or 124, stderr shows a `MODEL-*` line, or Check 8's `breakdown=` includes `recovered:`.
+Open this reference before an Agy-led review, approval or CLI setup, `--print-model`, or changing `ANTIGRAVITY_DISPATCH_MODEL`, `ANTIGRAVITY_DISPATCH_EFFORT`, or `ANTIGRAVITY_PREFLIGHT`. When Agy leads a review, read `skills/implement-review/SKILL.md` through the last line in successive ranges before starting. For troubleshooting, open it on exit 2, 70, or 124, a `MODEL-*` stderr line, or `recovered:` in Check 8's `breakdown=`.
 
 ## Auto-terminal Agy backend (Gemini through Antigravity CLI, opt-in)
 
@@ -20,3 +20,105 @@ The dispatcher is `dispatch-gemini.py`, run as `<python> dispatch-gemini.py` wit
 - **Residual-process guard**: the shared `stall-watch` starts with its working directory inside the state directory, not the reviewed repository. If the dispatcher disappears, the watcher uses its existing identity-checked parent/worker contract. Silence alone still never kills a reviewer.
 
 The old `gemini` CLI is not this backend. Personal Google AI Pro and Ultra subscription access is routed through `agy`; using a Gemini API key or a Google Cloud project is a separate billing path.
+
+## Running Agy as Primary (Approvals, Child Environment, and CLI Defaults)
+
+Keep personal approval rules in the user's machine-local `~/.gemini/antigravity-cli/settings.json`, never in shared `user/settings.json`.
+
+- **Child environment**: When Agy leads, remove all `ANTIGRAVITY_*` variables from the environment of each quota probe, preflight, and dispatcher except `ANTIGRAVITY_BIN`, `ANTIGRAVITY_SETTINGS_FILE`, `ANTIGRAVITY_DISPATCH_MODEL`, `ANTIGRAVITY_DISPATCH_EFFORT`, `ANTIGRAVITY_DISPATCH_TIMEOUT_SECONDS`, `ANTIGRAVITY_PREFLIGHT`, and `ANTIGRAVITY_PREFLIGHT_TIMEOUT_SECONDS`. Apply this only to the child process and leave the primary session unchanged:
+
+```bash
+agy_child() (
+  for name in $(env | sed -n 's/^\(ANTIGRAVITY_[A-Za-z0-9_]*\)=.*/\1/p'); do
+    case "$name" in
+      ANTIGRAVITY_BIN|ANTIGRAVITY_SETTINGS_FILE|ANTIGRAVITY_DISPATCH_MODEL|ANTIGRAVITY_DISPATCH_EFFORT|ANTIGRAVITY_DISPATCH_TIMEOUT_SECONDS|ANTIGRAVITY_PREFLIGHT|ANTIGRAVITY_PREFLIGHT_TIMEOUT_SECONDS) ;;
+      *) unset "$name" ;;
+    esac
+  done
+  exec "$@"
+)
+```
+
+Define the function in the same shell command that uses it, and put assignments first: `IMPLEMENT_REVIEW_ORCHESTRATOR=agy agy_child <python> <dispatcher> ...`.
+
+- **Mode**: Keep Agy's default Auto mode (`agentMode: "auto"` on personal accounts with the terminal sandbox available). Do not use `--dangerously-skip-permissions` for interactive sessions: it bypasses `permissions.ask` rules and turns off the OS terminal sandbox. Reserve `--dangerously-skip-permissions` for isolated headless snapshots such as `dispatch-gemini.py`.
+- **Blocklist-first permissions (`Deny > Ask > Allow`)**: Use the Claude Code pattern of a broad allow plus an `ask` list. `command(*)` allows routine local commands, including `python`, test suites, local scripts, deletes (`rm`, per `AGENTS.md`), and `BypassSandbox: true` dispatchers. The `ask` list holds outward commands, disk wipes, and three destructive Git commands that Claude Code lets pass: `git reset --hard`, `git clean`, and `git branch -D`.
+- **Coverage on `agy 1.6.7`**: On Agy 1.6.7, the rules stopped plain and absolute-path `git push`, `bash -c` forms, and all tested orders of `-C`, `-c`, and `--no-pager` on `git push`. Agy matches a command containing `$(...)` as one full string, so the three `(?s)` rules also stop `$(git push)` and a push, outward `gh`, publish, or disk command that uses a heredoc or `$(...)`. A heredoc commit message that mentions `git push` or `npm publish` prompts too. For `git clean`, `git reset --hard`, and `git branch -D`, the rules stop plain and absolute-path forms, single global-option forms, and tested combinations of `--no-pager` with `-C` or `-c`. They also stop `python3 -m twine upload` and `mkfs.*`. `git status`, `git stash push`, `git -C <path> stash push`, `git --no-pager stash push`, `gh pr view`, `rm -f`, and `python3 -c` ran without a prompt. `git clean -n` prompts, because the rule matches every `git clean`.
+- **Interim limits**: Agy has no `guard.py` hook yet. These forms still run without a prompt: a push inside a Python script, `sudo git push`, `env git push`, `command git push`, `gh` with `-R` before the subcommand, `/bin/dd`, `git restore`, `git checkout -- <path>`, `git branch --delete --force`, `git clean`, `git reset --hard`, or `git branch -D` in a command containing `$(...)` or with two value-taking global options (such as `-C . -c a=b`), and `git reset <args> --hard` after `--no-pager`. `git -C <path> --no-pager stash push` prompts although it is harmless. These rules also apply to headless `--mode plan` runs, so `command(*)` lets a plan-mode `prun` unit write through the shell. Use this template with POSIX shells; Windows shells match the full command line, so these prefix rules do not protect commands with extra arguments there.
+- **Commit confirmation (optional)**: `AGENTS.md` leaves `git commit` allowed, and so does the template below. If your personal Git policy requires commit approval, add `command(git commit)` and `command(regex:git -C .+ commit)` to the `ask` list. Ask outranks `command(*)`.
+
+```json
+{
+  "permissions": {
+    "allow": [
+      "command(*)"
+    ],
+    "ask": [
+      "command(git push)",
+      "command(regex:git -C .+ push)",
+      "command(regex:(.*/)?git push)",
+      "command(regex:(.*/)?git -.+ push)",
+      "command(regex:(.*/)?git (-C|-c|--git-dir|--work-tree|--namespace) .+ push)",
+      "command(regex:(.*/)?git -.+ -.+ push)",
+      "command(regex:(.*/)?git -.+ .+ -.+ push)",
+      "command(regex:(.*/)?git -.+ -.+ .+ push)",
+      "command(regex:(.*/)?git -.+ .+ -.+ .+ push)",
+      "command(regex:(.*/)?git -.+ -.+ .+ -.+ .+ push)",
+      "command(regex:(.*/)?git -.+ .+ -.+ .+ -.+ push)",
+      "command(regex:(.*/)?git -.+ .+ -.+ -.+ .+ push)",
+      "command(regex:(.*/)?(ba|z|da)?sh -l?c .*git.*push.*)",
+      "command(regex:(?s).*git\\s.*push.*)",
+      "command(regex:(?s).*gh\\s+(pr (create|merge|close)|repo delete|release (create|delete|upload|edit)).*)",
+      "command(regex:(?s).*(npm\\s+(un)?publish|twine\\s+upload|\\b(dd|shred|mkfs\\S*)\\s).*)",
+      "command(git reset --hard)",
+      "command(regex:(.*/)?git reset --hard)",
+      "command(regex:(.*/)?git -.+ reset --hard)",
+      "command(regex:(.*/)?git -.+ .+ reset --hard)",
+      "command(regex:(.*/)?git -.+ .+ -.+ reset --hard)",
+      "command(regex:(.*/)?git -.+ -.+ .+ reset --hard)",
+      "command(regex:(.*/)?git reset .+ --hard)",
+      "command(regex:(.*/)?git -.+ .+ reset .+ --hard)",
+      "command(git branch -D)",
+      "command(regex:(.*/)?git branch -D)",
+      "command(regex:(.*/)?git -.+ branch -D)",
+      "command(regex:(.*/)?git -.+ .+ branch -D)",
+      "command(regex:(.*/)?git -.+ .+ -.+ branch -D)",
+      "command(regex:(.*/)?git -.+ -.+ .+ branch -D)",
+      "command(git clean)",
+      "command(regex:(.*/)?git clean)",
+      "command(regex:(.*/)?git -.+ clean)",
+      "command(regex:(.*/)?git -.+ .+ clean)",
+      "command(regex:(.*/)?git -.+ .+ -.+ clean)",
+      "command(regex:(.*/)?git -.+ -.+ .+ clean)",
+      "command(gh pr create)",
+      "command(gh pr merge)",
+      "command(gh pr close)",
+      "command(gh repo delete)",
+      "command(gh release create)",
+      "command(gh release delete)",
+      "command(gh release upload)",
+      "command(gh release edit)",
+      "command(npm publish)",
+      "command(npm unpublish)",
+      "command(twine upload)",
+      "command(regex:(.*/)?python[0-9.]* -m twine upload)",
+      "command(dd)",
+      "command(regex:mkfs.*)",
+      "command(shred)"
+    ]
+  }
+}
+```
+
+- **Matching rules and stores**: Word-by-word prefix rules match plain `$VAR` arguments and ordinary assignments such as `IMPLEMENT_REVIEW_ORCHESTRATOR=agy`, while `git -C <path>` requires `regex:` rules. Command substitution (`$(...)`), sensitive variables such as `PATH` or `GIT_SSH_COMMAND`, and Windows shell commands require exact or `regex:` rules. CLI rules (`~/.gemini/antigravity-cli/settings.json`) and Desktop App rules (`Settings > Permissions`) use separate stores; the CLI also merges Project and Shared scopes.
+- **Scoped `/vet` CLI defaults (registry-managed models)**: Define `agy_primary` in `~/.zshrc` or `~/.bashrc`. Its exports apply to Agy CLI and its children, while Claude Code and Codex launched from the parent shell keep their own defaults (Desktop App launches do not source shell profiles). Run `agy_primary`, then invoke `/implement-review` to request Codex and Claude Code (the `/vet` alias is pending):
+
+```bash
+agy_primary() (
+  export IMPLEMENT_REVIEW_DEFAULT_CHANNEL=auto
+  export IMPLEMENT_REVIEW_DEFAULT_REVIEWER=both
+  command agy "$@"
+)
+```
+
+Keep model, effort, and reasoning overrides (including `CODEX_DISPATCH_REASONING`, `*_DISPATCH_MODEL`, and `*_DISPATCH_EFFORT`) out of this function; keep every model and effort managed through `user/agent-models.json` and `scripts/agent_models.py`.

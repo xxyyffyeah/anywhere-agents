@@ -34,6 +34,7 @@ Find the resolver at `scripts/agent_models.py` in a source repository (`agent-co
 | Codex interactive | `agent_models.py sync`, run by bootstrap, sets `model` and `model_reasoning_effort` at the top of `~/.codex/config.toml`. |
 | Codex reviewer | `dispatch-codex` passes `-c model=` and `-c model_reasoning_effort=`. |
 | Agy interactive | `sync` sets `model` in `~/.gemini/antigravity-cli/settings.json` to the display name `agy models` lists. |
+| Agy native helper | Native helpers (`invoke_subagent`, `run_workflow`) inherit the session model from the interactive row when left on `inherit`; `roles.worker.agy` is currently unread by Agy. |
 | Agy reviewer | `dispatch-gemini.py` takes the family stem and effort and floats to the newest version Agy lists. |
 | Grok reviewer / prun worker | No interactive config sync (`~/.grok/config.toml` is untouched). `dispatch-grok.py` and `dispatch-task-grok.py` pass `-m` and `--effort` from the `reviewer` and `prun-worker` rows; `verify --family grok` checks this dispatcher route. |
 | prun worker | The `prun-worker` row for each authorized executor feeds its dispatcher: `dispatch-task-agy.py`, `dispatch-task-claude.py`, `dispatch-task.sh` or `.ps1` (Codex), and `dispatch-task-grok.py` (Grok by name only). |

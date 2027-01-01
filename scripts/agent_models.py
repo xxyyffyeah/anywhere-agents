@@ -85,7 +85,7 @@ ADVISOR_DISABLE_ENV = "CLAUDE_CODE_DISABLE_ADVISOR_TOOL"
 EFFORTS = {
     "claude": ("low", "medium", "high", "xhigh", "max"),
     "codex": ("minimal", "low", "medium", "high", "xhigh", "max", "ultra"),
-    "agy": ("low", "medium", "high"),
+    "agy": ("low", "medium", "high", "xhigh"),
     "grok": ("low", "medium", "high", "xhigh"),
 }
 AGY_TIERS = ("low", "medium", "high", "xhigh", "max", "thinking")
