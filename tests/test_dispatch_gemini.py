@@ -944,6 +944,7 @@ class StagedDriftRefusalTests(unittest.TestCase):
     def _dispatch(self, repo: Path, extra_env: dict[str, str] | None = None):
         env = dict(os.environ)
         env.pop("IMPLEMENT_REVIEW_ALLOW_STAGED_DRIFT", None)
+        env["IMPLEMENT_REVIEW_ORCHESTRATOR"] = "codex"
         # A name that cannot resolve: a run that clears the drift check stops
         # at the binary probe with exit 70 rather than spending an Agy request,
         # so the two outcomes stay distinguishable without a mock backend.
@@ -1871,6 +1872,25 @@ class DispatchGeminiIntegrationTests(unittest.TestCase):
         result = self._print_model({"MOCK_AGY_MODELS": "gemini-4-argon-medium"})
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, "gemini-4-argon-medium medium\n")
+
+    def test_print_model_xhigh_from_registry_keeps_listed_and_floats_unlisted(self) -> None:
+        reg = write_registry(
+            self.root, stem="fixture-9-alpha", fallback="fixture-8-beta", name="xhigh.json",
+            reviewer={"model": "fixture-9-alpha", "effort": "xhigh"},
+        )
+        listed = self._print_model({
+            "AGENT_MODELS_FILE": str(reg),
+            "MOCK_AGY_MODELS": "fixture-9-alpha-high\nfixture-9-alpha-xhigh",
+        })
+        self.assertEqual(listed.returncode, 0, listed.stderr)
+        self.assertEqual(listed.stdout, "fixture-9-alpha-xhigh xhigh\n")
+        unlisted = self._print_model({
+            "AGENT_MODELS_FILE": str(reg),
+            "MOCK_AGY_MODELS": "fixture-9-alpha-high",
+        })
+        self.assertEqual(unlisted.returncode, 0, unlisted.stderr)
+        self.assertEqual(unlisted.stdout, "fixture-9-alpha-high high\n")
+        self.assertIn("MODEL-RESOLVE from=fixture-9-alpha-xhigh to=fixture-9-alpha-high", unlisted.stderr)
 
     def test_print_model_runs_a_named_model_verbatim(self) -> None:
         result = self._print_model(

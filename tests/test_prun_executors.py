@@ -34,16 +34,16 @@ class PrunExecutorContractTests(unittest.TestCase):
                 "Claude (`claude`)",
                 "Codex (`codex`)",
                 "Grok (`grok`)",
-                "Active session (Claude Code or Codex)",
+                "Active session (Claude Code, Codex or Agy)",
             ],
         )
-        self.assertIn("either primary", rows[0][2])
+        self.assertIn("under Claude Code or Codex", rows[0][2])
         self.assertIn("prun-worker", rows[0][2])
         self.assertIn("dispatch-task-agy.py", rows[0][2])
-        self.assertIn("under Codex", rows[1][2])
+        self.assertIn("under Codex or Agy", rows[1][2])
         self.assertIn("prun-worker", rows[1][2])
         self.assertIn("dispatch-task-claude.py", rows[1][2])
-        self.assertIn("under Claude", rows[2][2])
+        self.assertIn("under Claude Code or Agy", rows[2][2])
         self.assertIn("prun-worker", rows[2][2])
         self.assertIn("dispatch-task.sh", rows[2][2])
         self.assertIn("Only when the user names Grok", rows[3][2])
@@ -51,6 +51,8 @@ class PrunExecutorContractTests(unittest.TestCase):
         self.assertIn("dispatch-task-grok.py", rows[3][2])
         # The coordinator's row stays, and it is never a unit.
         self.assertIn("Never a unit", rows[4][2])
+        text = SKILL.read_text(encoding="utf-8")
+        self.assertIn("**Codex + Claude** under Agy", text)
 
     def test_mixed_invocation_and_dispatch_flags(self) -> None:
         for path, command in ((SKILL, "/prun"), (POINTER, "/prun"), (OPENAI, "$prun")):

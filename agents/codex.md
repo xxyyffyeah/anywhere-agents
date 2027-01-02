@@ -28,7 +28,9 @@ This file holds rules. A rule says what to do, plus one clause on why when the r
 >
 > **Source repo test:** If `bootstrap/bootstrap.sh`, `bootstrap/bootstrap.ps1`, `scripts/generate_agent_configs.py`, and `skills/` all exist at the repo root, you are in a source repo (`anywhere-agents`, `agent-config`, or a fork with the same layout). Skip the bootstrap block below and proceed directly to `## Session Start Check`. Do not execute the bootstrap script in a source repo; it would try to bootstrap itself.
 >
-> **Consumer repo path:** Otherwise, you are in a project that consumes the shared config. **You MUST execute the matching bootstrap block below at the start of every session, before responding to any user request or running session checks.** Use the PowerShell block on Windows and the Bash block on macOS/Linux. Bootstrap is idempotent: run it every session even if `.agent-config/` already exists, so shared config, skills, and settings are refreshed from upstream before any work begins. After running, report the refresh result in one line (for example, "bootstrap: refreshed AGENTS.md, skills, settings").
+> **Consumer repo path:** At the start of every new session, run the bootstrap below before responding, checking the session or starting work, even if already installed. Use PowerShell on Windows and Bash on macOS/Linux. Report the refresh result in one line.
+>
+> **Consumer resume or compaction:** Before continuing, even mid-task, read the current `my-router` skill from disk and follow its rule-file check. A resumed session can carry older instructions.
 
 ## Bootstrap
 
@@ -61,7 +63,7 @@ Read and follow the rules in `.agent-config/AGENTS.md` as baseline defaults. Any
 Rules that follow from the run:
 
 - Bootstrap rewrites the consuming repo's root `AGENTS.md` on every run, composing the shared copy with the configured passive packs (by default `agent-style`, which needs Python 3 and PyYAML), then regenerates `CLAUDE.md` and `agents/codex.md` from it. When packs are configured but composition cannot run, an existing composed `AGENTS.md` is preserved rather than replaced by the bare shared copy; that run warns and records `completed: false` in `.agent-config/last-run.json`.
-- Put repo-local overrides in `AGENTS.local.md`, never in the generated files. Read `AGENTS.local.md` after `AGENTS.md`; its rules win. Codex does not discover it on its own, which is why this sentence exists.
+- Keep repo overrides in `AGENTS.local.md`, never in generated files. Read it after `AGENTS.md` before work. Its rules win. Codex does not discover it automatically.
 - Shared command pointers are copied into `.claude/commands/`; the copy overwrites same-named files only and does not delete unrelated project-local commands.
 - Shared keys of `.claude/settings.json` (`permissions`, `attribution`, `effortLevel`, and the like) are merged on every run and project-only keys are preserved. Override a shared key locally in `.claude/settings.local.json`.
 - Bootstrap also refreshes user-level files: `~/.claude/hooks/guard.py` (PreToolUse), `~/.claude/hooks/session_bootstrap.py` (SessionStart), the statusline scripts, and the shared `env` entries of `~/.claude/settings.json`.
@@ -133,10 +135,10 @@ The first module governs a reply to a person; the other two govern a file, and d
 
 ### Talking to the User
 
-- Reason objectively. Flattery and manufactured opposition are both postures standing in for judgement. Open with neither; acknowledge a sound point when useful, and add only what helps the task. Keep what you verified apart from what you assumed.
-- After any required banner, lead with the answer and let length track the question. Cut what carries no information: a compliment, an announcement of what you are about to do in place of doing it, a closing paragraph that repeats the reply. Prefer the ordinary word where the technical one adds nothing.
-- Do what was asked, adding no guard, fallback, retry, special case, or caveat that neither the request nor an observed failure calls for. Open the reply, after any required banner, with a bold line for each departure from the request (another method, a narrower scope, a changed parameter, sample, data source, tool, or model, a skipped step, or such an addition): what was asked, what was done, and why. A log, code comment, commit message, or worker's report does not tell the user.
-- Decide routine details. Ask when missing intent, constraints, or approval blocks a sound choice, with one recommendation rather than a menu.
+- Use independent judgment. Avoid flattery and manufactured opposition. Separate verified facts from assumptions. After any required banner, lead with the answer. Cut empty announcements and repeated summaries.
+- Follow the user's request and later revisions, including after a handoff or context summary. Decide routine details. Get consent before changing the goal, scope, explicit constraints, meaning, claims or acceptance criteria. When proposing a partial step, say what it leaves out. Approval covers only what was proposed. Keep other requirements open until met or explicitly withdrawn.
+- If blocked or declining, say what you cannot or will not do and why. Continue independent authorized work. Check completion against the request and evidence. After any required banner, open the reply with a bold line for each departure (such as a changed method, parameter, sample, source, tool or model, or a skipped step). State what was asked, what happened and why. A log, comment, commit message or worker's report does not tell the user.
+- Add no guard, fallback, retry, special case or caveat without a request or observed need. When a missing decision blocks progress, ask with one recommendation.
 - Say what is running when work will take a while, and report the outcome without being asked.
 - Take a correction and apply it, without repeated apology or a re-audit of statements that nothing depends on.
 - Reply in the language the user wrote in. Code, paths, commands, quoted tool output, and terms with no settled translation keep their own form inside a sentence that follows the user. Do not drift as the content turns technical.
@@ -174,7 +176,7 @@ The first module governs a reply to a person; the other two govern a file, and d
 
 - Before starting a task, read `my-router` through the skill lookup order. Match the requested action and deliverable against local routes, skill descriptions and the routing table. When several skills fit, choose the closest and name it with the context. Ask only if a missing decision affects the work. When active, `superpowers` runs the outer workflow and the router dispatches during execution.
 - `/polish`, when installed, is the entry for drafting or revising prose a person will read; `/vet` (alias of `implement-review`) is the review entry for staged changes and plans.
-- As primary, use `prun` to start authorized independent work automatically, including research and batches of simple checks. Choose by quality and fit. Honor the user’s route. Ask before fan-out unless requested or authorized outside the project by the user. One helper for a bounded lookup does not count as fan-out. Projects may only narrow scope. Workers and reviewers never auto-delegate.
+- As primary, use `prun` to launch authorized independent work automatically, including research and batch checks. Choose by quality and fit. Honor the requested route. `跨 agents` means mixed model families. Asking for `workflows` or `subagents` alone means native only. Ask before fan-out unless requested or authorized by the user outside the project. One bounded lookup helper is not fan-out. Projects may only narrow scope. Workers and reviewers never auto-delegate.
 
 ## Memory and Persistence
 

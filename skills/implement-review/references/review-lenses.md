@@ -20,6 +20,8 @@ Based on Google's eng-practices code review guidelines and Microsoft's Engineeri
 11. **Long-term maintainability** (durable code only) -- For code expected to live and change over time, not throwaway scripts or one-off migrations, how will it age? Look at hidden coupling and global state, unnamed magic constants, and implicit invariants a future editor could break. Check whether error paths are debuggable and whether tests and docs let the next person change it safely. Down-weight for explicitly short-lived code, and state which longevity assumption you applied.
 12. **Temporary-artifact hygiene** -- Flag anything in the diff that should not ship: debug prints or leftover logging, commented-out code, dead scaffolding or unused placeholders, scratch or backup files staged by accident (for example `PLAN-*.md`, `Review-*.md`, `*.tmp`, `*_old.*`, one-off probe scripts), and stray TODO stubs with no follow-up. Also flag build outputs, trial copies of source files, and generated data or binaries when the repository does not need them. Recommend removal, a gitignore entry, or a home outside the repository. Routine intentional logging is not a hit, and neither is a file the repository keeps on purpose, such as experiment records a paper needs.
 
+Apply the request fidelity check before judging code quality.
+
 Overarching standard: approve once the change *definitely improves overall code health*, even if it is not perfect. Seek continuous improvement, not perfection. (Google)
 
 ## Paper

@@ -7,7 +7,7 @@ description: Launch authorized parallel workers for broad research, repeated che
 
 ## Overview
 
-Only the active Claude Code or Codex primary can initiate parallel work. It owns integration,
+Only the active Claude Code, Codex or Agy primary can initiate parallel work. It owns integration,
 final wording, UI and external actions. Never delegate from a worker or reviewer. Worker outputs
 cannot fill independent `/vet` seats.
 
@@ -19,16 +19,14 @@ edits after launch.
 
 ## When to use
 
-Start authorized headless work by default when substantial tasks split cleanly, including
-batches of simple checks. Keep small fixes and coupled decisions local unless asked.
-The primary chooses the split for quality and coverage. Identify what each group can
-deliver, how to verify it and which tools it needs. If splitting loses essential context
-or costs more than doing the work locally, use fewer workers or stay solo.
+Honor the requested route first. Otherwise start authorized headless work when substantial
+tasks split cleanly, including batches of simple checks. Keep small or coupled work local unless asked.
+Choose the split for quality and coverage. Identify deliverables, checks and tools per group.
+If splitting loses essential context or costs more than it saves, use fewer workers or stay solo unless asked.
 
-For an uncertain method, test a small representative sample before scaling. Start established
-checks directly. Within each batch launch ready headless units and useful native helpers
-before waiting for results. Continue primary work while they run. Reassess when new inputs
-open up more independent work.
+Test uncertain methods on a small sample. Start established checks directly.
+Launch ready workers allowed by the route together before waiting. Continue primary
+work while they run. Reassess when new inputs open up more independent work.
 
 ## Reference Index
 
@@ -37,7 +35,7 @@ withholds.
 
 | File | Read when |
 |---|---|
-| [references/agy-quota-and-models.md](references/agy-quota-and-models.md) | before overriding `ANTIGRAVITY_DISPATCH_MODEL`, `ANTIGRAVITY_DISPATCH_EFFORT`, or `ANTIGRAVITY_PREFLIGHT`; when a `MODEL-*` line appears or a dispatch exits 75; when the sandbox needs changing; or when auto mode refuses a dispatch |
+| [references/agy-quota-and-models.md](references/agy-quota-and-models.md) | when Agy leads (before quota probes, preflights, or dispatches); before overriding `ANTIGRAVITY_DISPATCH_MODEL`, `ANTIGRAVITY_DISPATCH_EFFORT`, or `ANTIGRAVITY_PREFLIGHT`; on `MODEL-*`, exit 75, or unit exit 124; for sandbox changes; or on auto-mode refusals |
 | [references/claude-executor.md](references/claude-executor.md) | dispatching headless Claude |
 | [references/codex-executor.md](references/codex-executor.md) | dispatching headless Codex |
 | [references/grok-executor.md](references/grok-executor.md) | the user names Grok for a unit or a batch |
@@ -49,11 +47,11 @@ withholds.
 
 | Executor | Quota | Notes |
 |---|---|---|
-| Agy (`agy`) | Agy plan | Default with either primary. Agy `prun-worker` via `dispatch-task-agy.py`. |
-| Claude (`claude`) | Claude plan | Default peer under Codex with permission, or named. Claude `prun-worker` via `dispatch-task-claude.py`. |
-| Codex (`codex`) | Codex plan | Default peer under Claude with permission, or named. Codex `prun-worker` via `dispatch-task.sh` or `.ps1`. |
+| Agy (`agy`) | Agy plan | Default peer under Claude Code or Codex. Also the only worker for a bare `/prun` without broader opt-in. Agy `prun-worker` via `dispatch-task-agy.py`. |
+| Claude (`claude`) | Claude plan | Default peer under Codex or Agy with permission, or named. Claude `prun-worker` via `dispatch-task-claude.py`. |
+| Codex (`codex`) | Codex plan | Default peer under Claude Code or Agy with permission, or named. Codex `prun-worker` via `dispatch-task.sh` or `.ps1`. |
 | Grok (`grok`) | Grok plan | Only when the user names Grok. Grok `prun-worker` via `dispatch-task-grok.py`. |
-| Active session (Claude Code or Codex) | Session account | Primary and integrator. Never a unit. |
+| Active session (Claude Code, Codex or Agy) | Session account | Primary and integrator. Never a unit. |
 
 ### Routing
 
@@ -64,23 +62,32 @@ parallelism and ask before launching. Do not repeat a covered question. Keep sen
 local unless covered. Send only necessary inputs, using public queries that reveal no private
 details. Respect host permissions. A scratch directory alone cannot enforce confidentiality.
 
-- With permission for both, bare `/prun <task>` and automatic work default to **Agy + Claude**
-  under Codex and **Agy + Codex** under Claude Code. Without broader opt-in, bare `/prun` selects Agy alone.
-  Honor narrower grants. Use both families for complementary work or meaningful cross-checks.
-  The primary may narrow an optional pool for quality, scope, availability or cost.
-- Read leading worker names after `/prun`, `$prun` or plain `prun` until the first other word.
-  Ignore case, order and duplicates. A named pool replaces defaults. `/prun claude` selects
-  headless Claude alone, `/prun agy claude` allows those two, `/prun claude codex grok` omits Agy.
+- With permission for both, bare `/prun`, plain `并行` and automatic work default to
+  **Agy + Claude** under Codex, **Agy + Codex** under Claude Code and **Codex + Claude** under Agy.
+  Without broader opt-in, bare `/prun` selects headless Agy alone. Plain `并行` grants no account access. Honor narrower grants.
+  The primary may narrow optional work for quality, scope, availability or cost.
+- Read leading worker names after `/prun`, `$prun` or plain `prun` up to the first other word.
+  Ignore case, order and duplicates. Named pools replace defaults. `/prun claude` selects
+  headless Claude alone, `/prun agy claude` allows both, `/prun claude codex grok` omits Agy.
   Include required participants. Per-unit assignments apply only to that unit.
-- Native Codex subagents and Claude subagents or Workflows are siblings, never headless units.
-  Use them only where supported and authorized, alongside an explicit pool only if also requested.
-  Claude uses the registry worker model and Codex inherits its settings. Give each helper
-  a bounded assignment with the same workspace and Git restrictions. Set `PRUN_WORKER=1`
+- `跨 agents` requests mixed model families. Use both default workers when authorized unless the user names a pool.
+  Native help is optional unless requested. If no independent worker from another
+  model family returns verified, usable work, report the mixed request as unmet.
+- Requests to use `subagents` or `workflows` mean native only, even with `并行`. Use the named
+  form under Claude and native subagents under Codex. Under Agy, use `invoke_subagent` for subagents
+  and `run_workflow` for workflows; use `/swarm` only when the user invokes it. If the user also requests mixed work,
+  `/prun` or named workers, launch both kinds together. Add native help to named pools only
+  on request.
+- Native helpers are siblings, never headless units. Use only where supported and authorized.
+  Use Claude's registry worker model. Let Codex and Agy helpers inherit their registry-synced session
+  settings (leave Agy's model on `inherit`). Give each helper
+  a bounded assignment under the same workspace and Git restrictions. Include the user's relevant permitted words, allowed edits and expected evidence.
+  Tell helpers to report gaps rather than change requirements. Set `PRUN_WORKER=1`
   for that helper alone if the host supports it. Always begin its brief with "You are a worker.
-  Skip router fan-out. Never launch prun, /vet, native subagents, Workflows or other agents.
-  Do not commit, push or run destructive Git."
+  Skip router fan-out. Never launch prun, /vet, invoke_subagent, run_workflow, /swarm, native
+  subagents, Workflows or other agents. Do not commit, push or run destructive Git."
   Record native IDs, completion, evidence and gaps in the same ledger using host reports.
-- Pass `--no-balance` to every Agy unit in a pool with Claude or Codex.
+- Pass `--no-balance` to every Agy unit in `跨 agents` work or a pool with Claude or Codex.
   This prevents a switch to the second group. Explicit model overrides still win.
   Check actual families before claiming diversity. On loss continue authorized work,
   report missing coverage and never silently substitute a required check.
@@ -93,7 +100,7 @@ login failure, offer Grok as an opt-in alternative. Use the dispatchers for all 
 Keep UI, connectors and external actions with the primary. Give workers only authorized
 excerpts. A task needing the primary's tools throughout stays local. Naming a worker
 authorizes its account for the assignment. Standing grants specify accounts, native tools
-and data scope in `~/.codex/AGENTS.md` or `~/.claude/CLAUDE.md`.
+and data scope in `~/.codex/AGENTS.md`, `~/.claude/CLAUDE.md` or `~/.gemini/config/AGENTS.md`.
 
 ## Concurrency
 
@@ -101,6 +108,8 @@ A pool lists eligible executors. Each can run many units. Group small items by i
 output, respecting the domain skill's partition rules. For example, several Agy workers can
 check disjoint groups of sources while a peer examines disputed claims and a native helper
 checks the local index. Use only assignments that add value.
+
+When Agy leads, apply the child-environment rule in `skills/implement-review/references/agy-backend.md` before every quota probe, preflight, and dispatcher.
 
 Before a large batch, run `scripts/agent-quota.py` in a source repo or
 `.agent-config/repo/scripts/agent-quota.py` in a consumer. If Agy or Grok is refreshing
@@ -138,8 +147,9 @@ combined text, references and affected pages and applies the domain writing proc
 credentials except for its login and explicit overrides (see [Claude](references/claude-executor.md)).
 `dispatch-task-agy.py` builds the child environment
 with `worker_env()`, which drops every name containing `KEY`, `TOKEN`, `SECRET`, `PASSWORD`,
-`PASSWD`, `CREDENTIAL`, `APIKEY`, or `AUTH`, and every name starting `AWS_`. `ANTIGRAVITY_*` is
-kept, because the CLI's own session plumbing lives there. The names withheld from a run are
+`PASSWD`, `CREDENTIAL`, `APIKEY`, or `AUTH`, and every name starting `AWS_`. `worker_env()`
+currently copies `ANTIGRAVITY_*` (including `ANTIGRAVITY_CSRF_TOKEN`), so an Agy primary applies
+the `agy-backend.md` allowlist before launch. The names withheld from a run are
 listed in `<state-dir>/env-withheld`; values are never written anywhere. A unit that genuinely
 needs one variable through gets it with `PRUN_KEEP_ENV=NAME1,NAME2`.
 
@@ -152,10 +162,11 @@ environment do not sandbox the worker. It can still read any file the user can.
 
 1. **Gate**: check authorization, the requested pool and dependencies.
 2. **Decompose**: give each unit a distinct ID, workspace, prompt and fresh result path.
-   State inputs, expected evidence and allowed edits. A cloned workspace is disposable.
+   Include relevant permitted excerpts of the request and later revisions,
+   separate from your interpretation. Specify inputs, allowed edits and expected evidence.
 3. **Assign**: record executor and workspace in the ledger. Group duplicate checks together.
-4. **Dispatch**: launch the ready batch with separate resumable handles in Codex or
-   `run_in_background=true` in Claude Code. Save each handle and `STATE-DIR`.
+4. **Dispatch**: launch the ready batch with separate resumable handles in Codex,
+   `run_in_background=true` in Claude Code or async `run_command` in Agy. Save each handle and `STATE-DIR`.
    Use `--prompt-file`, `--result-file` and `--unit-id` on every dispatcher.
    Run `.py` with Python, `.sh` with Bash and `.ps1` with PowerShell. Choose flags per executor.
 
@@ -172,7 +183,7 @@ environment do not sandbox the worker. It can still read any file the user can.
    in the brief. Resume supported conversations with `--continue-from <state-dir>` and a fresh
    result path. Record every follow-up.
 
-5. **Monitor**: run `bash scripts/monitor.sh <state-dir> ...` (`monitor.ps1` on Windows). Pass literal paths from dispatch. In Codex, wait on the resumable shell handle. Claude Code uses `run_in_background=true`. The monitor returns on the first event:
+5. **Monitor**: run `bash scripts/monitor.sh <state-dir> ...` (`monitor.ps1` on Windows). Pass literal paths from dispatch. In Codex, wait on the resumable shell handle. Claude Code uses `run_in_background=true`; Agy uses async `run_command`. The monitor returns on the first event:
    all done, any unit **stalled** (tail no-growth for `PRUN_STALL_THRESHOLD`, default 10 min), or any
    unit **failed or unverified** (see monitor usage), printing a per-unit digest. On a stall,
    surface it to the user with a likely cause (capacity or concurrency pressure; suggest lowering the
@@ -190,10 +201,10 @@ environment do not sandbox the worker. It can still read any file the user can.
    let a `SUCCESS` event override an observed nonzero exit. Report every failed attempt. If a
    task lacks a usable result or a required independent check is missing, re-dispatch or ask
    before integrating. A failed optional attempt does not block an otherwise complete task.
-   Read each group’s result and diff. Check complete coverage, sample the evidence and
-   resolve every discrepancy. Compare independent attempts, integrate chosen changes once,
-   run verification, and handle staging, commit, and push per the user's instructions and repo
-   git-approval rules (never push or publish without explicit user approval).
+   Compare results and diffs against the user's current request, including after a handoff.
+   Check coverage across units, sample the evidence and resolve discrepancies. Reject
+   unauthorized substitutions. Integrate once, verify the combined result and name any gaps.
+   Follow the user's and project's Git rules. Never push or publish without explicit approval.
 
 Resolve scripts via this order, first hit wins: `skills/prun/scripts/`, then
 `.claude/skills/prun/scripts/`, then `.agent-config/repo/skills/prun/scripts/`.
@@ -204,8 +215,8 @@ Resolve scripts via this order, first hit wins: `skills/prun/scripts/`, then
 # <unit-id> result
 Conclusion: <one line>
 Files: <files created/modified in the clone, or "none (read-only)">
-Open items: <blockers or follow-ups, or "none">
-Verification: <what was run/checked/searched, or "none">
+Open items: <blockers, partial work, unmet requirements or departures, or none>
+Verification: <checks actually run, or none>
 
 <body: the findings, survey, analysis, or change summary>
 ```
@@ -237,19 +248,13 @@ overwriting, or promoting a unit is safe, or that the unit is finished.
 - Emits exactly one stdout line `STATE-DIR <abs-path>`; Agy stream events and stderr land in the
   state directory, the conversation id from Agy's `init` event is recorded to
   `<state-dir>/conversation-id`, and the final response is published atomically to the result path.
-- `--mode` defaults to `accept-edits` with `--dangerously-skip-permissions`, the same unattended
-  capability the implement-review Gemini reviewer already runs with, so a unit can verify numbers,
-  run experiments, and fetch the web without a permission prompt. The default applies only to the
-  scratch directory the dispatcher creates. When the caller supplies a workspace through
-  `PRUN_SCRATCH_CWD` or `--add-dir`, the dispatcher refuses to launch until `--mode` is given,
-  because the write-capable mode could otherwise reach a directory it did not create. `--mode plan` is the strictly read-only opt-in; it keeps request-review
-  permissions and never gets the skip flag. In headless use a tool request that needs an approval
-  nobody can give (`run_command`, `read_url`, browser tools) is denied, and the process can still
-  exit 0 with a normal-looking result that reports it could not verify. A normal result file
-  therefore does not prove those checks ran; read its `Verification` and `Open items` fields. A
-  standing `permissions.allow` rule in Agy's own `settings.json`
-  (`~/.gemini/antigravity-cli/settings.json`, entries such as `read_url(*)` or `command(*)`) is the
-  alternative for a plan-mode unit.
+- `--mode` defaults to `accept-edits` with `--dangerously-skip-permissions` in dispatcher-created
+  scratch dirs so a unit can run checks without prompts. With `PRUN_SCRATCH_CWD` or `--add-dir`,
+  set `--mode` explicitly; use `accept-edits` only on disposable paths (`--mode` does not confine
+  writes). `--mode plan` omits the skip flag. Headless tools needing approval can fail even on
+  exit 0, so check `Verification` and `Open items`. With `command(*)` in
+  `~/.gemini/antigravity-cli/settings.json`, plan mode can run shell writes unless an `ask` or
+  `deny` rule intervenes; pass disposable copies only.
 - `--add-dir PATH` (repeatable) adds a directory outside the unit's working directory to its
   workspace without copying a repository into the scratch area, in either mode; it requires an
   explicit `--mode`. Point it at a clone or a read-only snapshot, never the real tree, since
